@@ -543,8 +543,8 @@ def test_search_offers_generated_pronominals(db):
     assert search(db, "levantarse", "pt")[0].lemma == "levantar-se"  # hyphen optional with pt
 
 
-@pytest.mark.parametrize("left,right", [("h", "l"), ("left", "right"), ("ctrl+h", "ctrl+l")])
-def test_h_l_switch_panes_and_j_follows_focus(db, left, right):
+@pytest.mark.parametrize("left", ["h", "left", "ctrl+h"])
+def test_h_l_switch_panes_and_j_follows_focus(db, left):
     import asyncio
 
     from textual.widgets import OptionList
@@ -565,7 +565,10 @@ def test_h_l_switch_panes_and_j_follows_focus(db, left, right):
             await pilot.press("j")
             await pilot.pause()
             assert results.highlighted == 1 and app.current != first  # paradigm follows the list
-            await pilot.press(right)
+            await pilot.press("l")  # plain l stays in the results; only Ctrl-l leaves
+            await pilot.pause()
+            assert app.focused is results
+            await pilot.press("ctrl+l")
             await pilot.pause()
             assert app.focused is app.query_one("#main")
 

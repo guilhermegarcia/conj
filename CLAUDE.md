@@ -146,12 +146,13 @@ pitfalls that the code alone doesn't make obvious.
   hidden by `check_action` when they can't act (single auxiliary; no `lexis` on PATH), and
   `_render` calls `refresh_bindings()` so the footer follows the verb shown.
   Panes: `Ctrl-h`/`Ctrl-l` (as in Lexis, whose entry pane needs h/l for its cursor), with
-  `h`/`l` kept as aliases. Textual parses Ctrl-h (`\x08`) as `backspace`: bind both. Measure with `FooterKey.region` before adding a
+  `h` kept as an alias; plain `l` does nothing, so only `Ctrl-l` leaves the results
+  (user's call, 2026-11-29). Textual parses Ctrl-h (`\x08`) as `backspace`: bind both. Measure with `FooterKey.region` before adding a
   footer key (compact mode still puts 1 column between keys). Lexis (`~/Repos/lexis`)
   mirrors this TUI; keep the two in step.
   `q` opens `QuitScreen` (y/q/Enter quit, n/Esc stay); while it is up `check_action`
   refuses app actions except `hard_quit` (Ctrl-q).
-  `h`/`l` (and ←/→) focus results/paradigm; `j`/`k` act on the focused pane
+  `h` (and ←) / `Ctrl-l` focus results/paradigm; `j`/`k` act on the focused pane
   (`action_move` checks `_in_results`). `gg`/`yy` are chords done by hand (`ConjApp._second_of`, 0.8 s window); Textual
   has no multi-key bindings. In tense-jump mode (`t`) `check_action` refuses every
   action so all keys reach `on_key` as labels. While the search Input has focus only

@@ -69,7 +69,7 @@ conj -j parlons      # JSON, exact matches only (used by the Neovim plugin)
 | `c` | show/hide compound tenses |
 | `a` | switch auxiliary (dual-auxiliary verbs; shown in the footer only for those) |
 | `p` | Russian: open the aspect partner (*говорить* ↔ *сказать*); again to cycle |
-| `Ctrl-h` / `Ctrl-l` | focus the results list / the paradigm (`h` / `l` work too) |
+| `Ctrl-h` / `Ctrl-l` | focus the results list / the paradigm (`h` works too) |
 | `j` / `k`, `Ctrl-d` / `Ctrl-u` | down / up in the focused pane (results list or paradigm) |
 | `gg` / `G` | first / last result, or top / bottom of the paradigm |
 | `H` | hide/show the results sidebar |

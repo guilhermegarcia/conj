@@ -103,11 +103,11 @@ class ConjApp(App):
         Binding("escape", "leave_search", "Leave search", show=False),
         # Footer order: search, panes, motion, then the rest. One footer entry per pair.
         # Ctrl-h / Ctrl-l as in Lexis (whose entry pane uses h / l for its cursor);
-        # terminals send Ctrl-h as Backspace, hence both. h / l stay as aliases here.
+        # terminals send Ctrl-h as Backspace, hence both. h stays as an alias; l doesn't
+        # (user's call, 2026-11-29): a stray l in the results shouldn't leave them.
         Binding("ctrl+h,backspace", "pane('results')", "Panes", key_display="^h/^l"),
         Binding("ctrl+l", "pane('main')", "Paradigm", show=False),
         Binding("h,left", "pane('results')", "Results", show=False),
-        Binding("l,right", "pane('main')", "Paradigm", show=False),
         Binding("j", "move(1)", "Move", key_display="j/k"),
         Binding("k", "move(-1)", "Up", show=False),
         Binding("c", "toggle_compounds", "Compounds"),
@@ -410,7 +410,7 @@ class ConjApp(App):
             self.query_one("#main", VerticalScroll).scroll_end(animate=False)
 
     def action_pane(self, which: str) -> None:
-        """h / l: focus the results list or the paradigm; j / k then move in that pane."""
+        """Ctrl-h / Ctrl-l: focus the results list or the paradigm; j / k then move in that pane."""
         if which == "main":
             self.query_one("#main").focus()
             return
