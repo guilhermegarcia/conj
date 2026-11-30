@@ -7,9 +7,9 @@ tense, finds a verb from any of its forms, and runs from the `conj` command.
 By **Guilherme D. Garcia**. Built with [Claude Code](https://claude.com/claude-code)
 (see [How it was made](#how-it-was-made)).
 
-![Conjugo showing the Spanish verb hablar](docs/screenshot.svg)
+![Conjugo showing the Spanish verb hablar](docs/screenshot.png)
 
-![Conjugo's help page with the key list](docs/help.svg)
+![Conjugo's help page with the key list](docs/help.png)
 
 ```
 conj                 # open the TUI
@@ -149,7 +149,7 @@ downloads Conjugo on first use):
 opts = { cmd = { "uvx", "--from", "git+https://github.com/guilhermegarcia/conj", "conj" } }
 ```
 
-![The Conjugo float in Neovim: "suis" under the cursor, with être's table and the other candidates](docs/nvim.svg)
+![The Conjugo float in Neovim: "suis" under the cursor, with être's table and the other candidates](docs/nvim.png)
 
 With lazy.nvim:
 

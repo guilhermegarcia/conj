@@ -3,10 +3,11 @@
 **Conjugo** (command `conj`, package/repo `conj`), by Guilherme D. Garcia: a terminal verb
 conjugator (Textual TUI plus a `-p` plain CLI) for FR/IT/ES/PT/EN. The display name and
 author live in `conj/__init__.py` (`NAME`, `AUTHOR`); the README credits Claude Code.
-`docs/screenshot.svg` (es:hablar, 140×40) and `docs/help.svg` (home page, 110×32) are
-Textual `save_screenshot()`s; regenerate both after visible UI changes. `docs/nvim.svg` (the
-Neovim float on "suis") comes from `scripts/nvim_screenshot.{lua,py}` (headless Neovim dump,
-drawn with Rich; the steps are in the .py docstring); regenerate it after plugin UI changes.
+`docs/screenshot.png` (`conj es hablar`, paradigm focused), `docs/help.png` (`?` over
+hablar) and `docs/nvim.png` (the Neovim float on "suis") are CleanShot captures the user
+takes in Ghostty; ask for new ones after visible UI changes. Not Textual's SVG export: on
+GitHub it loses its web font and box lines show as dashes. The app names the terminal
+window itself (`_set_window_title`, OSC 2), so captures show "Conjugo", not the command.
 The user-facing docs are in README.md. This file records the decisions and
 pitfalls that the code alone doesn't make obvious.
 

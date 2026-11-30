@@ -35,12 +35,12 @@ TYPING_ACTIONS = {"focus_search", "leave_search", "lang", "command_palette", "ha
 
 WELCOME = f"""\
 [b $accent]{NAME}[/] [dim]{__version__}[/dim]
-verb conjugation for French, Italian, Spanish, Portuguese and English
+verb conjugation for French, Italian, Spanish, Portuguese, English, German and Russian
 [dim]by {AUTHOR} • [link="https://{WEBSITE}"]{WEBSITE}[/link][/dim]
 
 Type a verb ([i]parler[/i]), an inflected form
 ([i]vengo[/i], [i]went[/i]) or a pronominal ([i]se lever[/i]).
-Prefix [b]fr:[/b] [b]it:[/b] [b]es:[/b] [b]pt:[/b] [b]en:[/b] to restrict a search.
+Prefix [b]fr:[/b] [b]it:[/b] [b]es:[/b] [b]pt:[/b] [b]en:[/b] [b]de:[/b] [b]ru:[/b] to restrict a search.
 
 [b]Esc   [/b] leave the search box
 [b]/     [/b] back to the search box
@@ -157,7 +157,7 @@ class ConjApp(App):
     def compose(self) -> ComposeResult:
         with Horizontal(id="top"):
             yield Static(NAME, id="brand")
-            yield SearchInput(placeholder="verb or form… (fr: it: es: pt: en: to filter)", id="search")
+            yield SearchInput(placeholder="verb or form… (fr: it: es: pt: en: de: ru: to filter)", id="search")
             yield Static(id="langbar")
         with Horizontal(id="body"):
             with Vertical(id="side"):
@@ -169,8 +169,14 @@ class ConjApp(App):
         # Compact, and Ctrl-p listed on the help page instead, so the keys fit 80 columns.
         yield Footer(compact=True, show_command_palette=False)
 
+    def _set_window_title(self) -> None:
+        """Name the terminal window after the app (OSC 2), not the shell command."""
+        if self._driver is not None and not self.is_headless:
+            self._driver.write(f"\x1b]2;{NAME}\x07")
+
     def on_mount(self) -> None:
         self.theme = THEME
+        self._set_window_title()
         self.query_one("#paradigm").display = False
         self._update_langbar()
         search_box = self.query_one("#search", Input)
@@ -480,6 +486,7 @@ class ConjApp(App):
             return
         with self.suspend():
             link.run_lexis(verb.lang, verb.lemma)
+        self._set_window_title()  # the other app renamed the window
 
     # ------------------------------------------------------------ keyboard layout
     async def on_event(self, event) -> None:
