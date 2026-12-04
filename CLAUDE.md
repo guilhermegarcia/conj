@@ -11,6 +11,14 @@ window itself (`_set_window_title`, OSC 2), so captures show "Conjugo", not the 
 The user-facing docs are in README.md. This file records the decisions and
 pitfalls that the code alone doesn't make obvious.
 
+## Versions
+
+- The one source is `version` in `pyproject.toml`; `__version__` reads it from the
+  installed package (`importlib.metadata`). Bump with `uv version --bump minor` (new
+  features) or `--bump patch` (fixes only) when pushing a batch of changes, commit,
+  then tag `vX.Y.Z` and `git push --tags`. Same scheme in Lexis. (The database has
+  its own `data-*` tags; see below.)
+
 ## Commands
 
 - `uv run pytest -q`: golden tests. They read the built DB, so build or download it first.
