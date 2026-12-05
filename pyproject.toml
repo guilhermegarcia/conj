@@ -1,6 +1,6 @@
 [project]
-name = "conj"
-version = "0.2.0"
+name = "conjugo"
+version = "0.2.1"
 description = "Conjugo: terminal verb conjugator for French, Italian, Spanish, Portuguese, English, German and Russian, built on open Wiktionary data"
 readme = "README.md"
 license = "MIT"
@@ -18,9 +18,22 @@ dependencies = [
 conj = "conj.cli:main"
 conj-build = "conj.build:main"
 
+[project.urls]
+Homepage = "https://github.com/guilhermegarcia/conj"
+Source = "https://github.com/guilhermegarcia/conj"
+Issues = "https://github.com/guilhermegarcia/conj/issues"
+
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+# Published on PyPI as "conjugo" (the name "conj" there is another project); the
+# module and the command stay "conj". The verb database is downloaded at run time,
+# never packaged: keep a local copy out of the sdist and the wheel.
+[tool.uv.build-backend]
+module-name = "conj"
+source-exclude = ["**/conj.sqlite.gz"]
+wheel-exclude = ["**/conj.sqlite.gz"]
 
 [dependency-groups]
 dev = [

@@ -7,9 +7,9 @@ tense, finds a verb from any of its forms, and runs from the `conj` command.
 By **Guilherme D. Garcia**. Built with [Claude Code](https://claude.com/claude-code)
 (see [How it was made](#how-it-was-made)).
 
-![Conjugo showing the Spanish verb hablar](docs/screenshot.png)
+![Conjugo showing the Spanish verb hablar](https://raw.githubusercontent.com/guilhermegarcia/conj/main/docs/screenshot.png)
 
-![Conjugo's help page with the key list](docs/help.png)
+![Conjugo's help page with the key list](https://raw.githubusercontent.com/guilhermegarcia/conj/main/docs/help.png)
 
 ```
 conj                 # open the TUI
@@ -94,7 +94,7 @@ Every key has been checked on Russian – Phonetic and on Russian ЙЦУКЕН.
 You need [uv](https://docs.astral.sh/uv/). Then:
 
 ```sh
-uv tool install git+https://github.com/guilhermegarcia/conj
+uv tool install conjugo
 ```
 
 That puts `conj` on your PATH. The verb database (~30 MB) isn't in git: on its
@@ -102,13 +102,16 @@ first run `conj` downloads the release made for your version of the code,
 checks its SHA-256, and unpacks it into `~/Library/Caches/conj` (or
 `$XDG_CACHE_HOME/conj`, by default `~/.cache/conj` on Linux). Later runs work offline.
 
-To update, run `uv tool upgrade conj` (or, from a clone, `git pull && uv tool
+To update, run `uv tool upgrade conjugo` (or, from a clone, `git pull && uv tool
 install --reinstall .`). If the new version needs a newer database, it
 downloads it on its next run and deletes the old one. A copy at
 `src/conj/data/conj.sqlite.gz` that isn't the release the code expects is
 ignored.
 
-To try it without installing: `uvx --from git+https://github.com/guilhermegarcia/conj conj`.
+To try it without installing: `uvx --from conjugo conj`.
+
+The package is called `conjugo` on PyPI (the name `conj` there belongs to
+another project); the command it installs is `conj`.
 
 ### Lexis (dictionaries, macOS)
 
@@ -146,10 +149,10 @@ rather not install Conjugo, the plugin can run it through `uvx` instead (it
 downloads Conjugo on first use):
 
 ```lua
-opts = { cmd = { "uvx", "--from", "git+https://github.com/guilhermegarcia/conj", "conj" } }
+opts = { cmd = { "uvx", "--from", "conjugo", "conj" } }
 ```
 
-![The Conjugo float in Neovim: "suis" under the cursor, with être's table and the other candidates](docs/nvim.png)
+![The Conjugo float in Neovim: "suis" under the cursor, with être's table and the other candidates](https://raw.githubusercontent.com/guilhermegarcia/conj/main/docs/nvim.png)
 
 With lazy.nvim:
 
