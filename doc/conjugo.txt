@@ -8,7 +8,7 @@ German and Russian verbs. This plugin shows the conjugation of the verb under th
 floating window and highlights the form under the cursor in the table.
 
 Requirements: Neovim 0.10+, and `conj` on your PATH
-(`uv tool install git+https://github.com/guilhermegarcia/conj`).
+(`uv tool install conjugo`).
 
 ==============================================================================
 COMMAND                                                                *:Conj*
