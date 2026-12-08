@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    env:
+      # The verb database (a GitHub release asset, ~39 MB) is unpacked here; cached between
+      # runs, keyed on db.py, which pins the data release (DATA_TAG).
+      XDG_CACHE_HOME: ${{ runner.temp }}/cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/cache/conj
+          key: conj-db-${{ hashFiles('src/conj/db.py') }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv run pytest -q
