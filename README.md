@@ -120,7 +120,7 @@ dictionaries enabled in macOS Dictionary.app in the terminal, with the same
 keys as Conjugo. Install both and they link up; nothing needs configuring:
 
 ```sh
-uv tool install git+https://github.com/guilhermegarcia/lexis
+uv tool install lexis-tui
 ```
 
 - In Conjugo, `D` opens Lexis on the current verb, limited to dictionaries in
