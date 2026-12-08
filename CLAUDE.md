@@ -167,9 +167,13 @@ pitfalls that the code alone doesn't make obvious.
   action so all keys reach `on_key` as labels. While the search Input has focus only
   `TYPING_ACTIONS` may fire, so letter bindings stay typeable. Esc only *leaves* the
   search box (`leave_search`), never returns to it, so `Esc q` always quits; `/` goes back. Theme: Textual's
-  built-in `tokyo-night` (the user's nvim is tokyonight-night). The theme picker previews live:
-  `search_themes` records the old theme, `CommandPalette.OptionHighlighted` applies the
-  highlighted one, `CommandPalette.Closed` without a selection restores it.
+  built-in `tokyo-night` (the user's nvim is tokyonight-night), changed in the Ctrl-p menu.
+- **Ctrl-p is a plain menu (user's call, 2026-12-08):** no searchable command palette
+  (`ENABLE_COMMAND_PALETTE = False`). `tui/menu.py` is copied as is from biblio and shared
+  with conj and lexis (keep the three in step): `MenuScreen` (j/k, Enter, Esc; 64 columns,
+  each item's key flush right) with Theme, Sidebar, Help, Quit; `ThemeScreen` previews the
+  highlighted theme, Enter keeps it, Esc restores it. `check_action` lets nothing but
+  `hard_quit` through while `QuitScreen` or one of `MENU_SCREENS` is up.
 
 - **Non-Latin keyboard layouts** (`tui/layout.py`, same file in both apps): `App.on_event`
   sees every key first; outside an Input it rewrites a non-Latin letter to the Latin key

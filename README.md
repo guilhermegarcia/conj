@@ -80,7 +80,7 @@ conj -j parlons      # JSON, exact matches only (used by the Neovim plugin)
 | `D` | define the verb in [Lexis](https://github.com/guilhermegarcia/lexis) (macOS; when it is installed) |
 | `?` | home page with the key list; again to go back to the verb |
 | `q` | quit (asks first: `y`/`q`/`Enter` quits, `n`/`Esc` stays); `Ctrl-q` quits at once |
-| `Ctrl-p` | command palette, including a theme picker that previews each theme |
+| `Ctrl-p` | menu (`j`/`k`, `Enter`): theme (previewed as you move), sidebar, help, quit |
 
 With a Cyrillic (or other non-Latin) keyboard layout active, the keys still
 work: a letter counts as the Latin key in the same place. On macOS the mapping

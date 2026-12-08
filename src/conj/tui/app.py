@@ -11,7 +11,6 @@ from rich.text import Text
 from textual import events, on, work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.command import CommandPalette
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.timer import Timer
@@ -25,13 +24,14 @@ from ..langs import LANGS
 from ..render import header, plain, plain_tense
 from ..search import Hit, resolve, search
 from .layout import latin
+from .menu import MENU_SCREENS, MenuItem, MenuScreen, ThemeScreen
 from .widgets import ParadigmView
 
 LANG_CYCLE = (None, "fr", "it", "es", "pt", "en", "de", "ru")
 CHORD_TIMEOUT = 0.8  # seconds allowed between the two keys of gg / yy
 THEME = "tokyo-night"  # Textual's built-in port of tokyonight (night variant)
 # Actions allowed while the search box has focus (the rest are letters you type).
-TYPING_ACTIONS = {"focus_search", "leave_search", "lang", "command_palette", "hard_quit"}
+TYPING_ACTIONS = {"focus_search", "leave_search", "lang", "menu", "hard_quit"}
 
 WELCOME = f"""\
 [b $accent]{NAME}[/] [dim]{__version__}[/dim]
@@ -57,7 +57,7 @@ Prefix [b]fr:[/b] [b]it:[/b] [b]es:[/b] [b]pt:[/b] [b]en:[/b] [b]de:[/b] [b]ru:[
 [b]?     [/b] this page / back to the verb
 [b]q     [/b] quit (Ctrl-q: without asking)
 [b]D     [/b] define the verb in Lexis (macOS, if installed)
-[b]Ctrl-p[/b] commands, including the theme picker
+[b]Ctrl-p[/b] menu: theme, sidebar, help, quit
 
 [dim]Data: Wiktionary (via Wiktextract), CC BY-SA 4.0
 Built with Claude Code[/dim]
@@ -98,6 +98,7 @@ class QuitScreen(ModalScreen[bool]):
 class ConjApp(App):
     TITLE = NAME
     CSS_PATH = "app.tcss"
+    ENABLE_COMMAND_PALETTE = False  # Ctrl-p is a plain menu (menu.py, as in biblio, conj and lexis)
     BINDINGS = [
         Binding("slash", "focus_search", "Search", key_display="/"),
         Binding("escape", "leave_search", "Leave search", show=False),
@@ -136,6 +137,7 @@ class ConjApp(App):
         Binding("q", "ask_quit", "Quit"),
         # Separate action so ctrl+q passes check_action while the search box has focus.
         Binding("ctrl+q", "hard_quit", "Quit", show=False, priority=True),
+        Binding("ctrl+p", "menu", "Menu", show=False),
     ]
 
     def __init__(self, db: DB, query: str = "", lang: str | None = None):
@@ -151,7 +153,6 @@ class ConjApp(App):
         self._chord: tuple[str, float] | None = None  # first key of gg / yy, and when
         self._partner_turn: dict[str, int] = {}  # p: which aspect partner comes next
         self.jumping = False  # waiting for a tense label after `t`
-        self._theme_before: str | None = None  # set while the theme picker is open
 
     # ------------------------------------------------------------ layout
     def compose(self) -> ComposeResult:
@@ -188,30 +189,6 @@ class ConjApp(App):
                 # Opened by Lexis's C: start in the paradigm, so D goes straight back
                 # (C D C D flips between the two apps) instead of typing a "D".
                 self.query_one("#main").focus()
-
-    # ------------------------------------------------------------ theme preview
-    # Textual's picker applies a theme only on Enter. Preview the highlighted one
-    # instead, and put the old theme back if the picker is closed with Esc.
-    def search_themes(self) -> None:
-        self._theme_before = self.theme
-        super().search_themes()
-
-    @on(CommandPalette.OptionHighlighted)
-    def _preview_theme(self, event: CommandPalette.OptionHighlighted) -> None:
-        if self._theme_before is None:
-            return  # the ordinary command palette, not the theme picker
-        hit = getattr(event.highlighted_event.option, "hit", None)
-        name = getattr(hit, "text", None) or str(getattr(hit, "prompt", ""))
-        if name in self.available_themes and name != self.theme:
-            self.theme = name
-
-    @on(CommandPalette.Closed)
-    def _end_theme_preview(self, event: CommandPalette.Closed) -> None:
-        if self._theme_before is None:
-            return
-        if not event.option_selected:
-            self.theme = self._theme_before
-        self._theme_before = None
 
     def _update_langbar(self) -> None:
         bar = Text()
@@ -311,6 +288,14 @@ class ConjApp(App):
     # ------------------------------------------------------------ actions
     def action_hard_quit(self) -> None:
         self.exit()
+
+    def action_menu(self) -> None:
+        self.push_screen(MenuScreen([
+            MenuItem("Theme", "", lambda: self.push_screen(ThemeScreen())),
+            MenuItem("Sidebar", "H", self.action_toggle_side),
+            MenuItem("Help", "?", self.action_home),
+            MenuItem("Quit", "q", self.action_ask_quit),
+        ]))
 
     def action_ask_quit(self) -> None:
         self.push_screen(QuitScreen(), lambda quit_: self.exit() if quit_ else None)
@@ -503,7 +488,7 @@ class ConjApp(App):
     def check_action(self, action: str, parameters: tuple) -> bool | None:
         if self.jumping:
             return False  # every key goes to on_key as a tense label
-        if isinstance(self.screen, QuitScreen):
+        if isinstance(self.screen, (QuitScreen, *MENU_SCREENS)):
             return action == "hard_quit"  # only the dialog's own keys
         # Keys that can't do anything here stay out of the footer (it must fit 80 columns).
         if action == "define" and not (self.conj and link.lexis_command()):

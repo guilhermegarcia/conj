@@ -697,7 +697,7 @@ def test_theme_picker_previews_and_esc_restores(db, close, kept):
     async def run():
         app = ConjApp(db)
         async with app.run_test() as pilot:
-            app.search_themes()
+            await pilot.press("ctrl+p", "enter")  # Menu → Theme (the first item)
             await pilot.pause(0.3)
             await pilot.press("down", "down")
             await pilot.pause(0.3)
@@ -867,3 +867,23 @@ def test_ctrl_with_cyrillic_layout_is_translated_even_while_typing(monkeypatch):
     assert layout.latin(events.Key("ctrl+л", None)).key == "ctrl+l"
     assert layout.latin(events.Key("й", "й"), plain=False) is None  # typing: text stays
     assert layout.latin(events.Key("ctrl+x", None)) is None
+
+
+def test_ctrl_p_menu_keys_stay_in_the_menu(db):
+    import asyncio
+    from conj.tui.app import ConjApp
+    from conj.tui.menu import MenuScreen
+
+    async def run():
+        app = ConjApp(db)
+        async with app.run_test() as pilot:
+            await pilot.press("ctrl+p")
+            await pilot.pause()
+            assert isinstance(app.screen, MenuScreen)
+            assert [i.label for i in app.screen.items] == ["Theme", "Sidebar", "Help", "Quit"]
+            await pilot.press("c", "1")  # app keys do nothing while the menu is up
+            assert isinstance(app.screen, MenuScreen)
+            await pilot.press("escape")
+            assert not isinstance(app.screen, MenuScreen)
+
+    asyncio.run(run())
