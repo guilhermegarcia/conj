@@ -1,6 +1,6 @@
 [project]
 name = "conjugo"
-version = "0.2.1"
+version = "0.2.2"
 description = "Conjugo: terminal verb conjugator for French, Italian, Spanish, Portuguese, English, German and Russian, built on open Wiktionary data"
 readme = "README.md"
 license = "MIT"
