@@ -151,7 +151,8 @@ pitfalls that the code alone doesn't make obvious.
   turns digits into `action_lang` itself. `?` toggles the welcome page and the paradigm.
   Footer: `Footer(compact=True, show_command_palette=False)`, and `^h/^l`, `j/k` shown as one
   entry per pair (`key_display`), so the key list fits 80 columns (worst case ~78, a
-  dual-auxiliary verb). `H`, `t` and `Ctrl-p` are on the help page only; `a` and `D` are
+  dual-auxiliary verb). `^p Menu` is in the footer and first on the help page (highlighted); `q` left the
+  footer to make room (it's in the menu and on the help page; user's call, 2026-12-08). `H` and `t` are on the help page only; `a` and `D` are
   hidden by `check_action` when they can't act (single auxiliary; no `lexis` on PATH), and
   `_render` calls `refresh_bindings()` so the footer follows the verb shown.
   Panes: `Ctrl-h`/`Ctrl-l` (as in Lexis, whose entry pane needs h/l for its cursor), with

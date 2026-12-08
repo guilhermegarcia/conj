@@ -42,6 +42,8 @@ Type a verb ([i]parler[/i]), an inflected form
 ([i]vengo[/i], [i]went[/i]) or a pronominal ([i]se lever[/i]).
 Prefix [b]fr:[/b] [b]it:[/b] [b]es:[/b] [b]pt:[/b] [b]en:[/b] [b]de:[/b] [b]ru:[/b] to restrict a search.
 
+[b $accent]Ctrl-p[/] [b]menu: theme, sidebar, help, quit[/b]
+
 [b]Esc   [/b] leave the search box
 [b]/     [/b] back to the search box
 [b]^h ^l [/b] results list / paradigm (h / l work too)
@@ -57,10 +59,8 @@ Prefix [b]fr:[/b] [b]it:[/b] [b]es:[/b] [b]pt:[/b] [b]en:[/b] [b]de:[/b] [b]ru:[
 [b]?     [/b] this page / back to the verb
 [b]q     [/b] quit (Ctrl-q: without asking)
 [b]D     [/b] define the verb in Lexis (macOS, if installed)
-[b]Ctrl-p[/b] menu: theme, sidebar, help, quit
 
-[dim]Data: Wiktionary (via Wiktextract), CC BY-SA 4.0
-Built with Claude Code[/dim]
+[dim]Data: Wiktionary (via Wiktextract), CC BY-SA 4.0[/dim]
 """
 
 
@@ -133,11 +133,11 @@ class ConjApp(App):
         Binding("6", "lang('de')", "DE", show=False),
         Binding("7", "lang('ru')", "RU", show=False),
         Binding("0", "lang('all')", "All", show=False),
+        Binding("ctrl+p", "menu", "Menu", key_display="^p"),
         Binding("question_mark", "home", "Help", key_display="?"),
-        Binding("q", "ask_quit", "Quit"),
+        Binding("q", "ask_quit", "Quit", show=False),  # in the ^p menu and on the help page
         # Separate action so ctrl+q passes check_action while the search box has focus.
         Binding("ctrl+q", "hard_quit", "Quit", show=False, priority=True),
-        Binding("ctrl+p", "menu", "Menu", show=False),
     ]
 
     def __init__(self, db: DB, query: str = "", lang: str | None = None):
