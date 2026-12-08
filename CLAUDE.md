@@ -213,3 +213,12 @@ pitfalls that the code alone doesn't make obvious.
 - Python only via uv (`uv run`, `uv add`), never pip.
 - The user's shell prints a harmless `_uv_dropbox_guard: command not found`; filter it out.
 - `ls`/`rm` are aliased in the user's zsh: use `command ls` / `command rm`.
+
+## Releases (user's call, 2026-12-08)
+
+- PyPI `conjugo` is published by `.github/workflows/publish.yml` through PyPI trusted publishing
+  (no token anywhere; environment `pypi`), as in biblio: `uv version --bump patch`, commit,
+  push, then `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow tests, builds, uploads.
+  0.2.1 was uploaded by hand, before this. Never tag without the user's go-ahead.
+- CI (`tests.yml`, Ubuntu + macOS, 3.12/3.13) downloads the pinned data release once and caches
+  it, keyed on `db.py`. `${{ runner.temp }}` works only in steps, not in a job's `env`.
