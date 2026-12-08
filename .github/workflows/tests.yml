@@ -13,10 +13,9 @@ jobs:
         os: [ubuntu-latest, macos-latest]
         python: ["3.12", "3.13"]
     runs-on: ${{ matrix.os }}
-    env:
-      # The verb database (a GitHub release asset, ~39 MB) is unpacked here; cached between
-      # runs, keyed on db.py, which pins the data release (DATA_TAG).
-      XDG_CACHE_HOME: ${{ runner.temp }}/cache
+    # The verb database (a GitHub release asset, ~39 MB) is unpacked into XDG_CACHE_HOME and
+    # cached between runs, keyed on db.py, which pins the data release (DATA_TAG). The runner
+    # context is only allowed in steps, not in a job's env.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -27,3 +26,5 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv run pytest -q
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/cache

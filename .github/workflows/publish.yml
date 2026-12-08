@@ -13,11 +13,11 @@ jobs:
     environment: pypi
     permissions:
       id-token: write
-    env:
-      XDG_CACHE_HOME: ${{ runner.temp }}/cache
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv run pytest -q
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/cache
       - run: uv build
       - run: uv publish
