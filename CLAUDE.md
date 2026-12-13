@@ -168,7 +168,7 @@ pitfalls that the code alone doesn't make obvious.
   action so all keys reach `on_key` as labels. While the search Input has focus only
   `TYPING_ACTIONS` may fire, so letter bindings stay typeable. Esc only *leaves* the
   search box (`leave_search`), never returns to it, so `Esc q` always quits; `/` goes back. Theme: Textual's
-  built-in `tokyo-night` (the user's nvim is tokyonight-night), changed in the Ctrl-p menu.
+  built-in `catppuccin-mocha` (the user's terminal and nvim are Catppuccin Mocha), changed in the Ctrl-p menu.
 - **Ctrl-p is a plain menu (user's call, 2026-12-08):** no searchable command palette
   (`ENABLE_COMMAND_PALETTE = False`). `tui/menu.py` is copied as is from biblio and shared
   with conj and lexis (keep the three in step): `MenuScreen` (j/k, Enter, Esc; 64 columns,

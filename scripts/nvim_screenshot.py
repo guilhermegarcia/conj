@@ -1,9 +1,9 @@
 """Draw the Conjugo Neovim float (dumped by nvim_screenshot.lua) as an SVG with Rich.
 
-Regenerate docs/nvim.svg (needs tokyonight.nvim, here from lazy.nvim):
+Regenerate docs/nvim.svg (needs catppuccin/nvim, here from lazy.nvim):
 
-    TN=~/.local/share/nvim/lazy/tokyonight.nvim
-    CONJ_SHOT_OUT=/tmp/dump.json nvim --headless -u NONE --cmd "set rtp+=.,$TN" \\
+    CP=~/.local/share/nvim/lazy/catppuccin
+    CONJ_SHOT_OUT=/tmp/dump.json nvim --headless -u NONE --cmd "set rtp+=.,$CP" \\
         -c "luafile scripts/nvim_screenshot.lua"
     uv run python scripts/nvim_screenshot.py /tmp/dump.json docs/nvim.svg
 """

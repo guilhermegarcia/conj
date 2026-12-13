@@ -29,7 +29,7 @@ from .widgets import ParadigmView
 
 LANG_CYCLE = (None, "fr", "it", "es", "pt", "en", "de", "ru")
 CHORD_TIMEOUT = 0.8  # seconds allowed between the two keys of gg / yy
-THEME = "tokyo-night"  # Textual's built-in port of tokyonight (night variant)
+THEME = "catppuccin-mocha"  # Textual's built-in port of Catppuccin (Mocha flavor)
 # Actions allowed while the search box has focus (the rest are letters you type).
 TYPING_ACTIONS = {"focus_search", "leave_search", "lang", "menu", "hard_quit"}
 

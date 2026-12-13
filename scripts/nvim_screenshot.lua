@@ -2,7 +2,7 @@
 -- Usage: see the docstring there.
 local COLS, LINES = 112, 36
 vim.o.columns, vim.o.lines = COLS, LINES
-vim.cmd("colorscheme tokyonight-night")
+vim.cmd("colorscheme catppuccin-mocha")
 local conj = require("conjugo")
 conj.setup({ default_lang = "fr" })
 
