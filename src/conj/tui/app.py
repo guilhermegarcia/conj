@@ -46,7 +46,7 @@ Prefix [b]fr:[/b] [b]it:[/b] [b]es:[/b] [b]pt:[/b] [b]en:[/b] [b]de:[/b] [b]ru:[
 
 [b]Esc   [/b] leave the search box
 [b]/     [/b] back to the search box
-[b]^h ^l [/b] results list / paradigm (h / l work too)
+[b]^h ^l [/b] results list / paradigm (also h for the list)
 [b]j  k  [/b] down / up
 [b]gg  G [/b] top / bottom
 [b]t     [/b] jump to a tense (then its letter)
