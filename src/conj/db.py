@@ -13,6 +13,8 @@ import sys
 import urllib.error
 import urllib.request
 import zlib
+from array import array
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
 from pathlib import Path
@@ -58,7 +60,7 @@ def db_path() -> Path:
             return target
         print(f"conj: {PACKAGED} is not release {DATA_TAG}; ignoring it "
               "(set CONJ_DB to use a local build)", file=sys.stderr)
-    gz = target.with_suffix(".sqlite.gz.part")
+    gz = target.with_suffix(f".{os.getpid()}.sqlite.gz.part")
     try:
         fetch_release(gz)
         if (got := sha256_of(gz)) != DATA_SHA256:
@@ -99,7 +101,7 @@ def fetch_release(dest: Path) -> None:
     except urllib.error.HTTPError as e:
         if url != DATA_URL or e.code not in (401, 403, 404) or not shutil.which("gh"):
             raise
-    tmp = dest.parent / "gh-download"
+    tmp = dest.parent / f"gh-download-{os.getpid()}"
     shutil.rmtree(tmp, ignore_errors=True)
     subprocess.run(["gh", "release", "download", DATA_TAG, "-R", REPO, "-p", "conj.sqlite.gz",
                     "-D", str(tmp)], check=True, stdout=subprocess.DEVNULL)
@@ -124,14 +126,21 @@ def download(url: str, dest: Path) -> None:
 
 
 def _unpack(gz: Path, target: Path) -> None:
-    """Decompress `gz` to `target`, removing older unpacked databases."""
+    """Decompress `gz` to `target`, removing older unpacked databases.
+
+    Two copies of conj may do this at once: each writes its own file, and the last one wins.
+    """
     target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(f".{os.getpid()}.part")
+    try:
+        with gzip.open(gz, "rb") as src, open(tmp, "wb") as dst:
+            shutil.copyfileobj(src, dst)
+        tmp.replace(target)
+    finally:
+        tmp.unlink(missing_ok=True)
     for old in target.parent.glob("conj-*.sqlite"):
-        old.unlink()
-    tmp = target.with_suffix(".part")
-    with gzip.open(gz, "rb") as src, open(tmp, "wb") as dst:
-        shutil.copyfileobj(src, dst)
-    tmp.rename(target)
+        if old != target:
+            old.unlink(missing_ok=True)
 
 
 @dataclass
@@ -158,6 +167,31 @@ class Verb:
             else:
                 out += [f"{tense}:{p}" for p, fs in val.items() if any(fold(f) == key for f in fs)]
         return out
+
+
+class Lemmas(Sequence):
+    """Rows (key, lemma, lang, score, id), kept by column: as 115,000 tuples they take twice the memory."""
+
+    def __init__(self, rows: Iterable[tuple[str, str, str, int, int]]):
+        self.keys: list[str] = []
+        self._lemmas: list[str] = []
+        self._langs: list[str] = []
+        self._scores, self._ids = array("q"), array("q")
+        for key, lemma, lang, score, id_ in rows:
+            self.keys.append(key)
+            self._lemmas.append(key if key == lemma else lemma)  # the same for most: one string, not two
+            self._langs.append(sys.intern(lang))
+            self._scores.append(score)
+            self._ids.append(id_)
+
+    def __len__(self) -> int:
+        return len(self.keys)
+
+    def __iter__(self) -> Iterator[tuple[str, str, str, int, int]]:
+        return zip(self.keys, self._lemmas, self._langs, self._scores, self._ids)
+
+    def __getitem__(self, i: int) -> tuple[str, str, str, int, int]:
+        return self.keys[i], self._lemmas[i], self._langs[i], self._scores[i], self._ids[i]
 
 
 class DB:
@@ -191,12 +225,11 @@ class DB:
             args.append(lang)
         return [self._verb(r) for r in self.con.execute(sql + " ORDER BY l.score DESC", args)]
 
-    @lru_cache(maxsize=4)
-    def lemma_index(self, lang: str | None = None) -> list[tuple[str, str, str, int, int]]:
+    @lru_cache(maxsize=None)
+    def lemma_index(self, lang: str | None = None) -> Lemmas:
         """(folded key, lemma, lang, score, id) for fuzzy search."""
         sql = "SELECT key, lemma, lang, score, id FROM lemma"
-        rows = self.con.execute(sql + (" WHERE lang=?" if lang else ""), (lang,) if lang else ())
-        return list(rows)
+        return Lemmas(self.con.execute(sql + (" WHERE lang=?" if lang else ""), (lang,) if lang else ()))
 
     def meta(self) -> dict[str, str]:
         return dict(self.con.execute("SELECT k, v FROM meta"))

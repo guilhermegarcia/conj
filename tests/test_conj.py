@@ -887,3 +887,84 @@ def test_ctrl_p_menu_keys_stay_in_the_menu(db):
             assert not isinstance(app.screen, MenuScreen)
 
     asyncio.run(run())
+
+
+def test_footer_lets_go_of_its_old_keys(db):
+    """Textual's own Footer keeps every key it ever showed (tui/footer.py)."""
+    import asyncio
+    import gc
+
+    from conj.tui.app import ConjApp
+
+    def alive():
+        gc.collect()
+        return sum(type(o).__name__ == "FooterKey" for o in gc.get_objects())
+
+    async def run():
+        app = ConjApp(db, query="fr:parler")
+        async with app.run_test() as pilot:
+            await pilot.pause(0.3)
+            await pilot.press("escape")
+            await pilot.pause()
+            before = alive()
+            for _ in range(20):
+                app.refresh_bindings()
+                await pilot.pause(0.05)
+            assert 0 < alive() <= before + len(app.query("FooterKey"))
+
+    asyncio.run(run())
+
+
+def test_old_paradigms_are_let_go(db):
+    """Textual keeps the drawn lines of the last 1024 widgets, gone or not (tui/footer.py)."""
+    import asyncio
+    import gc
+
+    from conj.tui.app import ConjApp
+
+    def drawn():
+        gc.collect()
+        return sum(type(o).__name__ == "StylesCache" for o in gc.get_objects())
+
+    async def run():
+        app = ConjApp(db)
+        async with app.run_test(size=(120, 40)) as pilot:
+            async def look_up(*verbs):
+                for verb in verbs:
+                    app.query_one("#search").value = f"fr:{verb}"
+                    await pilot.pause(0.2)
+                    await app.workers.wait_for_complete()
+                    await pilot.pause()
+            await look_up("parler", "finir")
+            before = drawn()
+            await look_up("aller", "avoir", "tenir", "venir", "voir", "faire", "parler", "finir")
+            assert drawn() < before + 60  # about 20 per verb, so 160 more if all were kept
+
+    asyncio.run(run())
+
+
+def test_lemma_index_is_what_the_database_says(db):
+    sql = "SELECT key, lemma, lang, score, id FROM lemma"
+    index = db.lemma_index()
+    assert list(index) == list(db.con.execute(sql))
+    assert index[5] == list(index)[5] and len(index) == len(index.keys)
+    assert list(db.lemma_index("fr")) == list(db.con.execute(sql + " WHERE lang='fr'"))
+
+
+def test_copies_started_together_can_all_unpack_the_database(tmp_path):
+    import gzip
+    import subprocess
+    import sys
+
+    gz, target = tmp_path / "db.gz", tmp_path / "cache" / "conj-new.sqlite"
+    data = bytes(range(256)) * 20_000
+    gz.write_bytes(gzip.compress(data))
+    target.parent.mkdir()
+    (target.parent / "conj-old.sqlite").write_text("old")
+    code = ("import sys; from pathlib import Path; from conj.db import _unpack\n"
+            "for _ in range(20): _unpack(Path(sys.argv[1]), Path(sys.argv[2]))")
+    copies = [subprocess.Popen([sys.executable, "-c", code, gz, target], stderr=subprocess.PIPE)
+              for _ in range(4)]
+    assert [c.communicate()[1] for c in copies] == [b""] * 4
+    assert target.read_bytes() == data
+    assert [p.name for p in target.parent.iterdir()] == ["conj-new.sqlite"]

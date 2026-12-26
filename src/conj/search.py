@@ -120,8 +120,7 @@ def search(db: DB, text: str, lang: str | None = None, limit: int = 30) -> list[
         push(Hit(id_, lg, lemma, "lemma"))
     # 4. fuzzy (typos)
     if len(hits) < limit and len(key) >= 3:
-        keys = [r[0] for r in index]
-        for _, sim, i in process.extract(key, keys, scorer=fuzz.ratio, limit=limit, score_cutoff=70):
+        for _, sim, i in process.extract(key, index.keys, scorer=fuzz.ratio, limit=limit, score_cutoff=70):
             k, lemma, lg, score, id_ = index[i]
             push(Hit(id_, lg, lemma, "fuzzy"))
     return hits

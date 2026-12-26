@@ -5,14 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from typing import TYPE_CHECKING
 
-from . import AUTHOR, NAME, __version__
-from .compound import conjugate
-from .db import DB
+from . import AUTHOR, NAME
 from .langs import LANGS
 from .normalize import fold
-from .render import as_dict, describe, plain
-from .search import resolve, search
+from .tui import lean
+
+if TYPE_CHECKING:
+    from .db import DB
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -24,8 +25,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     ap.add_argument("words", nargs="*", metavar="[LANG] VERB",
                     help="verb or inflected form, optionally preceded by fr/it/es/pt/en/de/ru")
-    ap.add_argument("-V", "--version", action="version",
-                    version=f"{NAME} {__version__} (conj) by {AUTHOR}")
+    ap.add_argument("-V", "--version", action="store_true", help="show the version and exit")
     ap.add_argument("-p", "--plain", action="store_true", help="print the table instead of opening the TUI")
     ap.add_argument("-s", "--simple", action="store_true", help="simple tenses only")
     ap.add_argument("-j", "--json", action="store_true",
@@ -34,6 +34,18 @@ def main(argv: list[str] | None = None) -> None:
                     help="with --json: list this language's verbs first (without restricting)")
     ap.add_argument("-a", "--aux", help="auxiliary for compound tenses (e.g. essere / avere)")
     args = ap.parse_args(argv)
+    if args.version:
+        from . import __version__  # not at the top: see __init__.py
+
+        print(f"{NAME} {__version__} (conj) by {AUTHOR}")
+        return
+    if argv is None and not (args.plain or args.json):
+        lean.relaunch()
+    # Not at the top of the file: the relaunch comes before anything heavy.
+    from .compound import conjugate
+    from .db import DB
+    from .render import describe, plain
+    from .search import resolve, search
 
     lang = None
     words = " ".join(args.words).split()
@@ -83,6 +95,10 @@ def print_json(db: DB, query: str, lang: str | None, aux: str | None, compounds:
     running conj again. `prefer` moves that language's matches to the front (a guess,
     e.g. the editor's spell-check language), unlike `lang`, which restricts.
     """
+    from .compound import conjugate
+    from .render import as_dict
+    from .search import resolve, search
+
     key = fold(query)
     hits = search(db, query, lang, limit=16) if key else []
     exact = [h for h in hits if h.via in ("form", "pronominal") or fold(h.lemma) == key]

@@ -14,7 +14,7 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.timer import Timer
-from textual.widgets import Footer, Input, OptionList, Static
+from textual.widgets import Input, OptionList, Static
 from textual.widgets.option_list import Option
 
 from .. import AUTHOR, NAME, WEBSITE, __version__, link
@@ -23,6 +23,7 @@ from ..db import DB
 from ..langs import LANGS
 from ..render import header, plain, plain_tense
 from ..search import Hit, resolve, search
+from .footer import KeyFooter
 from .layout import latin
 from .menu import MENU_SCREENS, MenuItem, MenuScreen, ThemeScreen
 from .widgets import ParadigmView
@@ -168,7 +169,7 @@ class ConjApp(App):
                 yield Static(WELCOME, id="welcome")
                 yield ParadigmView(id="paradigm")
         # Compact, and Ctrl-p listed on the help page instead, so the keys fit 80 columns.
-        yield Footer(compact=True, show_command_palette=False)
+        yield KeyFooter(compact=True, show_command_palette=False)
 
     def _set_window_title(self) -> None:
         """Name the terminal window after the app (OSC 2), not the shell command."""
